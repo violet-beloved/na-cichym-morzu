@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <title>Na cichym morzu</title>
+	
+    <!--
+
+Nick Montfort
+ Original Python program:
+ 8 January 2009, Taroko Gorge National Park, Taiwan and Eva Air Flight 28
+ This JavaScript version, with links:
+ 9 December 2012
+ Tłumaczenie na język polski: Piotr Marecki
+ premiera Ha!wangarda 2014 (2-4 października 2014)
+ Konsultacje: Aleksandra Małecka
+ Remiks polskiego tłumaczenia: Wiktoria Wojewódzka
+ Ilustracja: Wiktoria Wojewódzka
+
+Copyright (c) 2012 Nick Montfort , nickm.com
+
+
+Copyright for the translation (c) 2014 Piotr Marecki <piotr.marecki@ha.art.pl>
+
+Copyright for the remix (c) 2026 Wiktoria Wojewódzka
+
+
+
+
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY
+SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
+IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+-->
+    <style type="text/css">
+        body {
+           
+            color: #f5b342;
+            margin: 0 24pt 0 24pt;
+            font-family: Times New Roman, sans-serif;
+            font-size: 15pt;
+			 background: #000 url('sea.jpg') repeat;
+			background-attachment: fixed;
+			background-size: 1900px 1050px;
+			
+        }
+
+        div {
+            height: 16pt;
+        }
+
+        a {
+            color: #117;
+            text-decoration: none;
+        }
+
+    </style>
+    <script language="JavaScript" type="text/javascript">
+        var above = [
+            'mgiełka,kształt,chmura,wiatr,zachód,wschód,szlak chmur,słońce,księżyc,gwiazda'
+            .split(','),
+            'mgiełki,kształty,chmury,wiatry,zachody,wschody,szlaki chmur,gwiazdy'
+            .split(',')
+        ];
+        var below = [
+            'przypływ,wodne uderzenie,kamyk,zalew,taras burzowy,piasek,odpływ,wał brzegowy'
+            .split(','),
+            'przypływy,wodne uderzenia,kamyki,zalewy,tarasy burzowe,piaski,fale,wydmy,odpływy,tafle,wały brzegowe,morskie piany'
+            .split(',')
+        ];
+        var trans = [
+            'ośmiela,kroczy przez,przędzie,rozmarza,podziwia,klaruje,uskutecznia,rozpościera'
+            .split(','),
+            'ośmielają,kroczą przez,przędą,rozmarzają,podziwiają,klarują,uskutecznia,rozpościerają'
+            .split(',')
+        ];
+        var imper = [
+            'wtargnij w,przekształć,rozświetlij,uwydatnij,postępuj przez,prowadź przez,mknij przez,wciel w czyn'
+            .split(','),
+            'wtargnijcie w,przekształcajcie,rozświetlijcie,uwydatnijcie,postępujcie przez,prowadźcie przez,mknijcie przez,wcielcie w czyn'
+            .split(',')
+        ];
+        var intrans = [
+            'trwa,istnieje,odpoczywa,przystaje,zamiera,śpi,szemrze'
+            .split(','),
+            'trwają,istnieją,odpoczywają,przystają,zamierają,śpią,szemrzą'
+            .split(',')
+        ];
+
+        function rand_range(max) {
+            return Math.floor(Math.random() * (max + 1));
+        }
+
+        function choose(array) {
+            return array[rand_range(array.length - 1)];
+        }
+
+        function pl() {
+            return Math.round(Math.random());
+        }
+
+        function UCFirst(text) {
+            return text.substr(0, 1).toUpperCase() + text.substr(1);
+        }
+
+        function path() {
+            var p = pl();
+            var words = choose(above[p]);
+            if ((words.substr(0, 5) == 'szlak') && (rand_range(3) == 1))
+                words = 'gwiazdy ' + choose(trans[1]);
+            else
+                words += ' ' + choose(trans[p]);
+            words += ' ' + choose(below[pl()]) + '.';
+            return words;
+        }
+
+        function site() {
+            var p = Math.round(Math.random());
+            return choose((rand_range(2) == 1) ? above[p] : below[p]) +
+                ' ' + choose(intrans[p]) + '.';
+        }
+
+        function cave() {
+            var adjs = ('obejmującość,' + choose(['szorstkość',
+                    'piękność'
+                ]) +
+                ',wijącość,pospolitość,decelowość,krętość,chłodność,przejrzystość,przyciemnioność,prącość'
+            ).split(',');
+            var target = 1 + rand_range(3);
+            while (adjs.length > target)
+                adjs.splice(rand_range(adjs.length), 1);
+            return '\u00a0\u00a0' + choose(imper[pl()]) + ' tę ' + adjs
+                .join(' ') + ' \u2014';
+        }
+
+        function poem() {
+            var main = document.getElementById('main');
+            var n = 0,
+                paths = 0;
+            setInterval(function() {
+                var last = document.createElement('div');
+                last.appendChild(document.createTextNode(
+                    UCFirst(
+                        (function() {
+                            if (n === 0) return ' ';
+                            if (n == 1) {
+                                paths = 2 +
+                                    rand_range(2);
+                                return path();
+                            }
+                            if (n < paths) return site();
+                            if (n == paths) return path();
+                            if (n == paths + 1)
+                                return ' ';
+                            if (n == paths + 2)
+                                return cave();
+                            n = 0;
+                            return ' ';
+                        })()
+                    )));
+                ++n;
+                if (main.childNodes.length > 25)
+                    main.removeChild(main.firstChild);
+                main.appendChild(last);
+            }, 1200);
+        }
+
+    </script>
+</head>
+
+<body onload="poem()">
+    <div style="float:right; margin-top:12px; color:#f5b342; height:60pt">
+        <div>Na cichym morzu · 2026-12-14</div>
+        <a href="http://nickm.com/">Nick Montfort · 2014-02-03</a>
+    </div>
+    <div id="main"></div>
+</body>
+     
+</html>
